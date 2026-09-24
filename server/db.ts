@@ -93,7 +93,12 @@ export async function listCelebrities(filters?: {
     ? [...rows].sort((a, b) => Number(b.primaryCountryCode === countryCode) - Number(a.primaryCountryCode === countryCode) || b.popularityScore - a.popularityScore || a.name.localeCompare(b.name))
     : rows;
 
-  const searchedRows = !filters?.search?.trim() ? orderedRows : orderedRows.filter(row => {
+  const uniqueRows = orderedRows.filter((row, index, allRows) => {
+    const identity = `${row.category}:${row.name.trim().toLowerCase()}`;
+    return allRows.findIndex(candidate => `${candidate.category}:${candidate.name.trim().toLowerCase()}` === identity) === index;
+  });
+
+  const searchedRows = !filters?.search?.trim() ? uniqueRows : uniqueRows.filter(row => {
     const search = filters.search!.trim().toLowerCase();
     return row.name.toLowerCase().includes(search) ||
       row.category.toLowerCase().includes(search) ||
