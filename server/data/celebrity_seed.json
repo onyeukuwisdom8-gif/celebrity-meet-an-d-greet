@@ -445485,6 +445485,54 @@
       "availableWorldwide": 1,
       "isActive": 1,
       "source": "Sciences Po / A Brief History of Human Time (CC BY-SA)"
+    },
+    {
+      "id": "curated_ng_zubby-michael_actor",
+      "name": "Zubby Michael",
+      "category": "Actor",
+      "primaryCountryCode": "NG",
+      "bio": "Zubby Michael is a prominent Nigerian actor included in the country-tailored Meet & Greet directory.",
+      "badge": "Featured Nigeria Actor",
+      "popularityScore": 985000000,
+      "availableWorldwide": 0,
+      "isActive": 1,
+      "source": "Curated public-figure catalog entry"
+    },
+    {
+      "id": "curated_ng_zubby-michael_movie-star",
+      "name": "Zubby Michael",
+      "category": "Movie Star",
+      "primaryCountryCode": "NG",
+      "bio": "Zubby Michael is a prominent Nigerian movie star included in the country-tailored Meet & Greet directory.",
+      "badge": "Featured Nigeria Movie Star",
+      "popularityScore": 985000000,
+      "availableWorldwide": 0,
+      "isActive": 1,
+      "source": "Curated public-figure catalog entry"
+    },
+    {
+      "id": "curated_ng_wizkid_singer",
+      "name": "Wizkid",
+      "category": "Singer",
+      "primaryCountryCode": "NG",
+      "bio": "Wizkid is a prominent Nigerian singer included in the country-tailored Meet & Greet directory.",
+      "badge": "Featured Nigeria Singer",
+      "popularityScore": 999000000,
+      "availableWorldwide": 0,
+      "isActive": 1,
+      "source": "Curated public-figure catalog entry"
+    },
+    {
+      "id": "curated_ng_ayra-starr_singer",
+      "name": "Ayra Starr",
+      "category": "Singer",
+      "primaryCountryCode": "NG",
+      "bio": "Ayra Starr is a prominent Nigerian singer included in the country-tailored Meet & Greet directory.",
+      "badge": "Featured Nigeria Singer",
+      "popularityScore": 975000000,
+      "availableWorldwide": 0,
+      "isActive": 1,
+      "source": "Curated public-figure catalog entry"
     }
   ]
 }
