@@ -1,0 +1,1 @@
+ALTER TABLE `celebrities` ADD `popularityScore` int DEFAULT 0 NOT NULL;
