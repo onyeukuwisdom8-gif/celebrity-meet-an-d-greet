@@ -93,7 +93,7 @@ function App() {
   const [showSplash, setShowSplash] = useState(true);
   return (
     <ErrorBoundary>
-      <ThemeProvider defaultTheme="dark">
+      <ThemeProvider defaultTheme="dark" switchable>
         <ApplicationProvider>
           <TooltipProvider>
             <Toaster position="top-right" richColors />
