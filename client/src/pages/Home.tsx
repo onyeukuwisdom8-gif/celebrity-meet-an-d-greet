@@ -15,8 +15,8 @@ export default function Home() {
         {/* Cinematic Backdrop Image with Gradients */}
         <div className="absolute inset-0 z-0 opacity-25">
           <img
-            src="/manus-storage/e8mdsNCp4B38_96cc6b6c.jpg"
-            alt="Cinematic Stage and Audience"
+            src="/landing-bg.jpg"
+            alt="Handshake"
             className="w-full h-full object-cover object-center filter brightness-90 contrast-125"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#07080b] via-[#07080b]/80 to-transparent" />
