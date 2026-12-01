@@ -1,9 +1,13 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { Sparkles, UserCheck, MessageSquare } from "lucide-react";
+import { useTheme } from "../contexts/ThemeContext";
+import { Sparkles, UserCheck, MessageSquare, Bell, Sun, Moon } from "lucide-react";
 
 export const VisitorHeader: React.FC = () => {
   const [location] = useLocation();
+  const { theme, toggleTheme } = useTheme();
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [hasUnread, setHasUnread] = useState(true);
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-amber-500/20 bg-[#090a0f]/90 backdrop-blur-md">
@@ -38,7 +42,39 @@ export const VisitorHeader: React.FC = () => {
           >
             <MessageSquare className="w-3.5 h-3.5 text-neutral-400" />
             <span className="hidden sm:inline">Track Application</span>
-          </Link>
+        </Link>
+  <div className="relative">
+    <button
+      type="button"
+      onClick={() => { setNotifOpen((v) => !v); setHasUnread(false); }}
+      aria-label="Notifications"
+      title="Notifications"
+      className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-neutral-700 hover:border-amber-400 flex items-center justify-center text-neutral-300 hover:text-amber-300 transition-all"
+    >
+      <Bell className="w-4 h-4 sm:w-5 sm:h-5" />
+      {hasUnread && (
+        <span className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 w-2 h-2 rounded-full bg-amber-400" />
+      )}
+    </button>
+    {notifOpen && (
+      <div className="absolute right-0 top-12 w-72 max-w-[80vw] rounded-xl border border-neutral-800 bg-[#10121a] shadow-2xl p-4 z-50">
+        <p className="text-sm font-semibold text-white mb-1">Notifications</p>
+        <p className="text-xs text-neutral-400 leading-relaxed mb-3">No new notifications yet.</p>
+        <Link href="/status" onClick={() => setNotifOpen(false)} className="text-xs font-medium text-amber-400 hover:text-amber-300">
+          Track your application →
+        </Link>
+      </div>
+    )}
+  </div>
+  <button
+    type="button"
+    onClick={toggleTheme}
+    aria-label="Switch between dark and light mode"
+    title="Switch between dark and light mode"
+    className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-neutral-700 hover:border-amber-400 flex items-center justify-center text-neutral-300 hover:text-amber-300 transition-all"
+  >
+    {theme === "dark" ? <Sun className="w-4 h-4 sm:w-5 sm:h-5" /> : <Moon className="w-4 h-4 sm:w-5 sm:h-5" />}
+  </button>
         </nav>
       </div>
     </header>
