@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
+import SplashScreen from "./components/SplashScreen";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { ApplicationProvider } from "./contexts/ApplicationContext";
 
@@ -88,12 +90,14 @@ function Router() {
 }
 
 function App() {
+  const [showSplash, setShowSplash] = useState(true);
   return (
     <ErrorBoundary>
       <ThemeProvider defaultTheme="dark">
         <ApplicationProvider>
           <TooltipProvider>
             <Toaster position="top-right" richColors />
+            {showSplash && <SplashScreen onDone={() => setShowSplash(false)} />}
             <Router />
           </TooltipProvider>
         </ApplicationProvider>
