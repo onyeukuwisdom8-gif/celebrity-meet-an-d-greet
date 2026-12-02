@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useTheme } from "../contexts/ThemeContext";
-import { Sparkles, UserCheck, MessageSquare, Bell, Sun, Moon } from "lucide-react";
+import { UserCheck, MessageSquare, Bell, Sun, Moon } from "lucide-react";
 
 export const VisitorHeader: React.FC = () => {
   const [location] = useLocation();
@@ -13,15 +13,15 @@ export const VisitorHeader: React.FC = () => {
     <header className="sticky top-0 z-40 w-full border-b border-amber-500/20 bg-[#090a0f]/90 backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
         <Link href="/" className="flex min-w-0 items-center space-x-2.5 sm:space-x-3 group">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full border border-amber-400/40 bg-gradient-to-tr from-amber-600/30 to-amber-300/10 flex items-center justify-center shadow-[0_0_15px_rgba(212,175,55,0.25)] group-hover:border-amber-400 transition-colors">
-            <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400" />
-          </div>
+          <span className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full border border-amber-400/60 bg-gradient-to-tr from-amber-600/30 to-amber-300/10 flex items-center justify-center shadow-[0_0_15px_rgba(212,175,55,0.25)] group-hover:border-amber-400 transition-colors">
+            <span className="font-cinzel text-[11px] sm:text-xs font-bold text-amber-400 tracking-tight">M&amp;G</span>
+          </span>
           <div className="min-w-0 flex flex-col">
             <span className="font-cinzel text-[15px] sm:text-xl tracking-[0.08em] sm:tracking-wider font-extrabold text-white group-hover:text-amber-300 transition-colors truncate">
-              CELEBRITY MEET
+              Meet &amp; Greet
             </span>
-            <span className="hidden sm:block text-[10px] uppercase tracking-widest text-amber-400/80 font-mono">
-              Exclusive Fan Protocol
+            <span className="hidden sm:block text-[10px] uppercase tracking-[0.2em] text-amber-400/80 font-mono">
+              CELEBRITY EXPERIENCES
             </span>
           </div>
         </Link>
@@ -93,7 +93,7 @@ export const VisitorFooter: React.FC = () => {
             </span>
           </div>
           <p className="max-w-md text-neutral-400 text-center md:text-left leading-relaxed">
-            The premier platform for legitimate celebrity & fan meet-and-greet applications and official Fan Card governance.
+            The premier platform for legitimate celebrity &amp; fan meet-and-greet applications and official Fan Card governance.
             All talent listings are demonstration representations unless authenticated under contract.
           </p>
         </div>
