@@ -7,7 +7,7 @@ export default function Home() {
   const [, setLocation] = useLocation();
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#07080b] text-[#f1f3f7]">
+    <div className="home-landing min-h-screen flex flex-col bg-[#07080b] text-[#f1f3f7]">
       <VisitorHeader />
 
       {/* Hero Section */}
