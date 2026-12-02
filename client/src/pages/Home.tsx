@@ -13,13 +13,13 @@ export default function Home() {
       {/* Hero Section */}
       <section className="relative overflow-hidden pt-10 pb-20 sm:pt-12 sm:pb-24 md:pt-20 md:pb-36">
         {/* Cinematic Backdrop Image with Gradients */}
-        <div className="absolute inset-0 z-0 opacity-25">
+        <div className="absolute inset-0 z-0 opacity-70">
           <img
             src="/hero-dark-gold.jpg"
-            alt="Handshake"
-            className="w-full h-full object-cover object-center filter brightness-90 contrast-125"
+            alt="Dark gold waves"
+            className="w-full h-full object-cover object-center filter contrast-125"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#07080b] via-[#07080b]/80 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#07080b] via-[#07080b]/40 to-transparent" />
           <div className="absolute inset-0 bg-radial-at-c from-transparent via-[#07080b]/60 to-[#07080b]" />
         </div>
 
