@@ -15,7 +15,7 @@ export default function Home() {
         {/* Cinematic Backdrop Image with Gradients */}
         <div className="absolute inset-0 z-0 opacity-25">
           <img
-            src="/landing-bg.jpg"
+            src="/hero-dark-gold.jpg"
             alt="Handshake"
             className="w-full h-full object-cover object-center filter brightness-90 contrast-125"
           />
@@ -55,6 +55,149 @@ export default function Home() {
             <span className="text-xs text-neutral-500 tracking-wide">
               Step 1: Dedicated Application Entry
             </span>
+          </div>
+        </div>
+      </section>
+
+      {/* CEO Section */}
+      <section className="py-16 sm:py-20 border-t border-neutral-900 bg-[#090b10] relative">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="card-luxury p-6 sm:p-10 rounded-2xl flex flex-col md:flex-row items-center gap-8 sm:gap-10">
+            <img
+              src="/ceo.jpg"
+              alt="Dr. Matin, Chief Executive Officer"
+              className="w-48 h-48 sm:w-56 sm:h-56 object-cover rounded-2xl border border-amber-500/30 shrink-0"
+            />
+            <div className="text-center md:text-left">
+              <span className="text-xs font-mono uppercase tracking-widest text-amber-400/90 block mb-2">
+                From Our Chief Executive
+              </span>
+              <h2 className="font-cinzel text-3xl sm:text-4xl font-bold text-white mb-1">
+                Dr. Matin
+              </h2>
+              <p className="text-amber-400 text-sm font-medium tracking-wide mb-4">
+                Chief Executive Officer
+              </p>
+              <p className="text-neutral-300 text-sm sm:text-base leading-relaxed mb-4">
+                Welcome to a place where fans meet the stars they admire — safely, personally, and memorably.
+              </p>
+              <p className="font-cinzel text-xl text-amber-300 italic">Dr. Matin</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Team Section */}
+      <section className="py-16 sm:py-20 border-t border-neutral-900 bg-[#07080b] relative">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <h2 className="font-cinzel text-3xl sm:text-4xl font-bold text-white mb-4">
+              Meet Our Team
+            </h2>
+            <p className="text-neutral-400 text-sm sm:text-base leading-relaxed">
+              Behind every strategy, there's a team that cares, collaborates and creates.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-8">
+            <div className="card-luxury p-6 sm:p-8 rounded-2xl text-center">
+              <img
+                src="/team-rachel.jpg"
+                alt="Rachel Collins"
+                className="w-28 h-28 object-cover rounded-full border border-amber-500/30 mx-auto mb-5"
+              />
+              <h3 className="font-cinzel text-xl font-bold text-white mb-1">Rachel Collins</h3>
+              <p className="text-amber-400 text-xs font-mono uppercase tracking-widest mb-3">Chief Operating Officer</p>
+              <p className="text-neutral-400 text-sm leading-relaxed">Leads with purpose and long-term vision.</p>
+            </div>
+
+            <div className="card-luxury p-6 sm:p-8 rounded-2xl text-center">
+              <img
+                src="/team-thomas.jpg"
+                alt="Thomas Ridley"
+                className="w-28 h-28 object-cover rounded-full border border-amber-500/30 mx-auto mb-5"
+              />
+              <h3 className="font-cinzel text-xl font-bold text-white mb-1">Thomas Ridley</h3>
+              <p className="text-amber-400 text-xs font-mono uppercase tracking-widest mb-3">Chief Strategy Officer</p>
+              <p className="text-neutral-400 text-sm leading-relaxed">Turns insights into powerful strategies.</p>
+            </div>
+
+            <div className="card-luxury p-6 sm:p-8 rounded-2xl text-center">
+              <img
+                src="/team-emily.jpg"
+                alt="Emily Dawson"
+                className="w-28 h-28 object-cover rounded-full border border-amber-500/30 mx-auto mb-5"
+              />
+              <h3 className="font-cinzel text-xl font-bold text-white mb-1">Emily Dawson</h3>
+              <p className="text-amber-400 text-xs font-mono uppercase tracking-widest mb-3">Chief Technology Officer</p>
+              <p className="text-neutral-400 text-sm leading-relaxed">Builds solutions that drive the future.</p>
+            </div>
+
+            <div className="card-luxury p-6 sm:p-8 rounded-2xl text-center">
+              <img
+                src="/team-natalie.jpg"
+                alt="Natalie Cooper"
+                className="w-28 h-28 object-cover rounded-full border border-amber-500/30 mx-auto mb-5"
+              />
+              <h3 className="font-cinzel text-xl font-bold text-white mb-1">Natalie Cooper</h3>
+              <p className="text-amber-400 text-xs font-mono uppercase tracking-widest mb-3">Marketing Director</p>
+              <p className="text-neutral-400 text-sm leading-relaxed">Creates meaningful connections with impact.</p>
+            </div>
+
+            <div className="card-luxury p-6 sm:p-8 rounded-2xl text-center">
+              <img
+                src="/team-james.jpg"
+                alt="James Porter"
+                className="w-28 h-28 object-cover rounded-full border border-amber-500/30 mx-auto mb-5"
+              />
+              <h3 className="font-cinzel text-xl font-bold text-white mb-1">James Porter</h3>
+              <p className="text-amber-400 text-xs font-mono uppercase tracking-widest mb-3">Design Director</p>
+              <p className="text-neutral-400 text-sm leading-relaxed">Designs experiences people love.</p>
+            </div>
+
+            <div className="card-luxury p-6 sm:p-8 rounded-2xl text-center">
+              <img
+                src="/team-laura.jpg"
+                alt="Laura Bennett"
+                className="w-28 h-28 object-cover rounded-full border border-amber-500/30 mx-auto mb-5"
+              />
+              <h3 className="font-cinzel text-xl font-bold text-white mb-1">Laura Bennett</h3>
+              <p className="text-amber-400 text-xs font-mono uppercase tracking-widest mb-3">Human Resources Director</p>
+              <p className="text-neutral-400 text-sm leading-relaxed">Cultivates a culture of growth and trust.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Vision & Mission Section */}
+      <section className="py-16 sm:py-20 border-t border-neutral-900 bg-[#090b10] relative">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <h2 className="font-cinzel text-3xl sm:text-4xl font-bold text-white mb-4">
+              Our Vision & Mission
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-8">
+            <div className="card-luxury p-6 sm:p-8 rounded-2xl">
+              <span className="text-xs font-mono uppercase tracking-widest text-amber-400/90 block mb-2">
+                Vision
+              </span>
+              <h3 className="font-cinzel text-xl font-bold text-white mb-3">Our Vision</h3>
+              <p className="text-neutral-400 text-sm leading-relaxed">
+                A world where every fan can meet the celebrity they admire — safely and personally.
+              </p>
+            </div>
+
+            <div className="card-luxury p-6 sm:p-8 rounded-2xl">
+              <span className="text-xs font-mono uppercase tracking-widest text-amber-400/90 block mb-2">
+                Mission
+              </span>
+              <h3 className="font-cinzel text-xl font-bold text-white mb-3">Our Mission</h3>
+              <p className="text-neutral-400 text-sm leading-relaxed">
+                We verify every application, protect every meeting, and make each celebrity encounter personal and memorable.
+              </p>
+            </div>
           </div>
         </div>
       </section>
