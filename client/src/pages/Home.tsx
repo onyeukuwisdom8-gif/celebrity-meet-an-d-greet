@@ -103,54 +103,54 @@ export default function Home() {
             <h2 className="font-cinzel text-3xl sm:text-4xl font-bold text-white mb-4">Meet Our Team</h2>
             <p className="text-neutral-400 text-sm sm:text-base leading-relaxed">Behind every strategy, there's a team that cares, collaborates and creates.</p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-8">
-            <div className="card-luxury p-6 sm:p-8 rounded-2xl text-center">
-              <div className="relative w-32 h-32 mx-auto rounded-full overflow-hidden border-2 border-amber-400/40 mb-5">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+            <div className="card-luxury p-4 sm:p-8 rounded-2xl text-center">
+              <div className="relative w-24 h-24 sm:w-32 sm:h-32 mx-auto rounded-full overflow-hidden border-2 border-amber-400/40 mb-5">
                 <img src="/team-rachel.jpg" alt="Rachel Collins" className="w-full h-full object-cover object-top" />
               </div>
-              <h3 className="font-cinzel text-xl font-bold text-white">Rachel Collins</h3>
+              <h3 className="font-cinzel text-base sm:text-xl font-bold text-white">Rachel Collins</h3>
               <p className="text-amber-400 text-xs font-mono uppercase tracking-widest mb-3">Chief Executive Officer</p>
-              <p className="text-neutral-400 text-sm leading-relaxed">Leads with purpose and long-term vision.</p>
+              <p className="text-neutral-400 text-xs sm:text-sm leading-relaxed">Leads with purpose and long-term vision.</p>
             </div>
-            <div className="card-luxury p-6 sm:p-8 rounded-2xl text-center">
-              <div className="relative w-32 h-32 mx-auto rounded-full overflow-hidden border-2 border-amber-400/40 mb-5">
+            <div className="card-luxury p-4 sm:p-8 rounded-2xl text-center">
+              <div className="relative w-24 h-24 sm:w-32 sm:h-32 mx-auto rounded-full overflow-hidden border-2 border-amber-400/40 mb-5">
                 <img src="/team-thomas.jpg" alt="Thomas Ridley" className="w-full h-full object-cover object-top" />
               </div>
-              <h3 className="font-cinzel text-xl font-bold text-white">Thomas Ridley</h3>
+              <h3 className="font-cinzel text-base sm:text-xl font-bold text-white">Thomas Ridley</h3>
               <p className="text-amber-400 text-xs font-mono uppercase tracking-widest mb-3">Chief Strategy Officer</p>
-              <p className="text-neutral-400 text-sm leading-relaxed">Turns insights into powerful strategies.</p>
+              <p className="text-neutral-400 text-xs sm:text-sm leading-relaxed">Turns insights into powerful strategies.</p>
             </div>
-            <div className="card-luxury p-6 sm:p-8 rounded-2xl text-center">
-              <div className="relative w-32 h-32 mx-auto rounded-full overflow-hidden border-2 border-amber-400/40 mb-5">
+            <div className="card-luxury p-4 sm:p-8 rounded-2xl text-center">
+              <div className="relative w-24 h-24 sm:w-32 sm:h-32 mx-auto rounded-full overflow-hidden border-2 border-amber-400/40 mb-5">
                 <img src="/team-emily.jpg" alt="Emily Dawson" className="w-full h-full object-cover object-top" />
               </div>
-              <h3 className="font-cinzel text-xl font-bold text-white">Emily Dawson</h3>
+              <h3 className="font-cinzel text-base sm:text-xl font-bold text-white">Emily Dawson</h3>
               <p className="text-amber-400 text-xs font-mono uppercase tracking-widest mb-3">Chief Technology Officer</p>
-              <p className="text-neutral-400 text-sm leading-relaxed">Builds solutions that drive the future.</p>
+              <p className="text-neutral-400 text-xs sm:text-sm leading-relaxed">Builds solutions that drive the future.</p>
             </div>
-            <div className="card-luxury p-6 sm:p-8 rounded-2xl text-center">
-              <div className="relative w-32 h-32 mx-auto rounded-full overflow-hidden border-2 border-amber-400/40 mb-5">
+            <div className="card-luxury p-4 sm:p-8 rounded-2xl text-center">
+              <div className="relative w-24 h-24 sm:w-32 sm:h-32 mx-auto rounded-full overflow-hidden border-2 border-amber-400/40 mb-5">
                 <img src="/team-natalie.jpg" alt="Natalie Cooper" className="w-full h-full object-cover object-top" />
               </div>
-              <h3 className="font-cinzel text-xl font-bold text-white">Natalie Cooper</h3>
+              <h3 className="font-cinzel text-base sm:text-xl font-bold text-white">Natalie Cooper</h3>
               <p className="text-amber-400 text-xs font-mono uppercase tracking-widest mb-3">Marketing Director</p>
-              <p className="text-neutral-400 text-sm leading-relaxed">Creates meaningful connections with impact.</p>
+              <p className="text-neutral-400 text-xs sm:text-sm leading-relaxed">Creates meaningful connections with impact.</p>
             </div>
-            <div className="card-luxury p-6 sm:p-8 rounded-2xl text-center">
-              <div className="relative w-32 h-32 mx-auto rounded-full overflow-hidden border-2 border-amber-400/40 mb-5">
+            <div className="card-luxury p-4 sm:p-8 rounded-2xl text-center">
+              <div className="relative w-24 h-24 sm:w-32 sm:h-32 mx-auto rounded-full overflow-hidden border-2 border-amber-400/40 mb-5">
                 <img src="/team-james.jpg" alt="James Porter" className="w-full h-full object-cover object-top" />
               </div>
-              <h3 className="font-cinzel text-xl font-bold text-white">James Porter</h3>
+              <h3 className="font-cinzel text-base sm:text-xl font-bold text-white">James Porter</h3>
               <p className="text-amber-400 text-xs font-mono uppercase tracking-widest mb-3">Design Director</p>
-              <p className="text-neutral-400 text-sm leading-relaxed">Designs experiences people love.</p>
+              <p className="text-neutral-400 text-xs sm:text-sm leading-relaxed">Designs experiences people love.</p>
             </div>
-            <div className="card-luxury p-6 sm:p-8 rounded-2xl text-center">
-              <div className="relative w-32 h-32 mx-auto rounded-full overflow-hidden border-2 border-amber-400/40 mb-5">
+            <div className="card-luxury p-4 sm:p-8 rounded-2xl text-center">
+              <div className="relative w-24 h-24 sm:w-32 sm:h-32 mx-auto rounded-full overflow-hidden border-2 border-amber-400/40 mb-5">
                 <img src="/team-laura.jpg" alt="Laura Bennett" className="w-full h-full object-cover object-top" />
               </div>
-              <h3 className="font-cinzel text-xl font-bold text-white">Laura Bennett</h3>
+              <h3 className="font-cinzel text-base sm:text-xl font-bold text-white">Laura Bennett</h3>
               <p className="text-amber-400 text-xs font-mono uppercase tracking-widest mb-3">Human Resources Director</p>
-              <p className="text-neutral-400 text-sm leading-relaxed">Cultivates a culture of growth and trust.</p>
+              <p className="text-neutral-400 text-xs sm:text-sm leading-relaxed">Cultivates a culture of growth and trust.</p>
             </div>
           </div>
         </div>
