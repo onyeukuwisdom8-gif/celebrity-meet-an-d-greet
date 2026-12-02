@@ -164,41 +164,41 @@ export default function Home() {
             <h2 className="font-cinzel text-3xl sm:text-4xl font-bold text-white mb-4">Who would you like to meet?</h2>
             <p className="text-neutral-400 text-sm sm:text-base leading-relaxed">Browse by category and start your application. Every listing goes through the same vetting process before a meeting is confirmed.</p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-8">
-            <div className="card-luxury p-6 sm:p-8 rounded-2xl flex items-center justify-between">
-              <span className="font-cinzel text-xl font-bold text-white">Actor</span>
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+            <div className="card-luxury p-4 sm:p-6 rounded-2xl flex items-center justify-between">
+              <span className="font-cinzel text-base sm:text-xl font-bold text-white">Actor</span>
               <span className="text-amber-400 text-xl" aria-hidden="true">→</span>
             </div>
-            <div className="card-luxury p-6 sm:p-8 rounded-2xl flex items-center justify-between">
-              <span className="font-cinzel text-xl font-bold text-white">Actress</span>
+            <div className="card-luxury p-4 sm:p-6 rounded-2xl flex items-center justify-between">
+              <span className="font-cinzel text-base sm:text-xl font-bold text-white">Actress</span>
               <span className="text-amber-400 text-xl" aria-hidden="true">→</span>
             </div>
-            <div className="card-luxury p-6 sm:p-8 rounded-2xl flex items-center justify-between">
-              <span className="font-cinzel text-xl font-bold text-white">Movie Star</span>
+            <div className="card-luxury p-4 sm:p-6 rounded-2xl flex items-center justify-between">
+              <span className="font-cinzel text-base sm:text-xl font-bold text-white">Movie Star</span>
               <span className="text-amber-400 text-xl" aria-hidden="true">→</span>
             </div>
-            <div className="card-luxury p-6 sm:p-8 rounded-2xl flex items-center justify-between">
-              <span className="font-cinzel text-xl font-bold text-white">Singer</span>
+            <div className="card-luxury p-4 sm:p-6 rounded-2xl flex items-center justify-between">
+              <span className="font-cinzel text-base sm:text-xl font-bold text-white">Singer</span>
               <span className="text-amber-400 text-xl" aria-hidden="true">→</span>
             </div>
-            <div className="card-luxury p-6 sm:p-8 rounded-2xl flex items-center justify-between">
-              <span className="font-cinzel text-xl font-bold text-white">Film Directors</span>
+            <div className="card-luxury p-4 sm:p-6 rounded-2xl flex items-center justify-between">
+              <span className="font-cinzel text-base sm:text-xl font-bold text-white">Film Directors</span>
               <span className="text-amber-400 text-xl" aria-hidden="true">→</span>
             </div>
-            <div className="card-luxury p-6 sm:p-8 rounded-2xl flex items-center justify-between">
-              <span className="font-cinzel text-xl font-bold text-white">Politicians</span>
+            <div className="card-luxury p-4 sm:p-6 rounded-2xl flex items-center justify-between">
+              <span className="font-cinzel text-base sm:text-xl font-bold text-white">Politicians</span>
               <span className="text-amber-400 text-xl" aria-hidden="true">→</span>
             </div>
-            <div className="card-luxury p-6 sm:p-8 rounded-2xl flex items-center justify-between">
-              <span className="font-cinzel text-xl font-bold text-white">Sport Stars</span>
+            <div className="card-luxury p-4 sm:p-6 rounded-2xl flex items-center justify-between">
+              <span className="font-cinzel text-base sm:text-xl font-bold text-white">Sport Stars</span>
               <span className="text-amber-400 text-xl" aria-hidden="true">→</span>
             </div>
-            <div className="card-luxury p-6 sm:p-8 rounded-2xl flex items-center justify-between">
-              <span className="font-cinzel text-xl font-bold text-white">Comedians</span>
+            <div className="card-luxury p-4 sm:p-6 rounded-2xl flex items-center justify-between">
+              <span className="font-cinzel text-base sm:text-xl font-bold text-white">Comedians</span>
               <span className="text-amber-400 text-xl" aria-hidden="true">→</span>
             </div>
-            <div className="card-luxury p-6 sm:p-8 rounded-2xl flex items-center justify-between">
-              <span className="font-cinzel text-xl font-bold text-white">Authors / Writers</span>
+            <div className="card-luxury p-4 sm:p-6 rounded-2xl flex items-center justify-between">
+              <span className="font-cinzel text-base sm:text-xl font-bold text-white">Authors / Writers</span>
               <span className="text-amber-400 text-xl" aria-hidden="true">→</span>
             </div>
           </div>
