@@ -111,3 +111,12 @@ html:not(.dark) .from-\[\#07080b\] { --tw-gradient-from: #fbf9f4; }
 html:not(.dark) .via-\[\#07080b\]\/80 { --tw-gradient-via: rgba(251, 249, 244, 0.8); }
 html:not(.dark) .via-\[\#07080b\]\/60 { --tw-gradient-via: rgba(251, 249, 244, 0.6); }
 html:not(.dark) .to-\[\#07080b\] { --tw-gradient-to: #fbf9f4; }
+
+/* Light theme: landing page write-ups bold and dark so they read clearly */
+html:not(.dark) .home-landing section .text-neutral-200,
+html:not(.dark) .home-landing section .text-neutral-300,
+html:not(.dark) .home-landing section .text-neutral-400,
+html:not(.dark) .home-landing section .text-neutral-500 {
+  color: #211d18;
+  font-weight: 700;
+}
