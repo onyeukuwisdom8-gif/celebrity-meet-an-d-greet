@@ -1,7 +1,7 @@
 import React from "react";
 import { Link, useLocation } from "wouter";
 import { VisitorHeader, VisitorFooter } from "../components/Navigation";
-import { ArrowRight, Sparkles, ShieldCheck, Star, Users, Crown, CheckCircle2 } from "lucide-react";
+import { ArrowRight, ShieldCheck, Star, Users, Crown, CheckCircle2 } from "lucide-react";
 
 export default function Home() {
   const [, setLocation] = useLocation();
@@ -24,37 +24,47 @@ export default function Home() {
         </div>
 
         <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center">
-          <div className="inline-flex items-center space-x-2 px-2.5 sm:px-3 py-1.5 rounded-full border border-amber-400/30 bg-amber-500/10 backdrop-blur-md mb-6 sm:mb-8">
-            <Sparkles className="w-4 h-4 text-amber-400 animate-pulse" />
+          <div className="inline-flex items-center space-x-2 px-3 sm:px-4 py-1.5 rounded-full border border-amber-400/30 bg-amber-500/10 backdrop-blur-md mb-6 sm:mb-8">
+            <span className="w-2 h-2 rounded-full bg-amber-400" />
             <span className="text-[10px] sm:text-xs uppercase tracking-[0.16em] sm:tracking-widest text-amber-300 font-mono font-medium">
-              Official Meet & Greet Verification Platform
+              CELEBRITY MEET &amp; GREET
             </span>
           </div>
 
-          <h1 className="font-cinzel text-4xl sm:text-6xl md:text-7xl font-black tracking-tight text-white leading-[1.08] sm:leading-none mb-5 sm:mb-6 text-balance">
-            CELEBRITY <span className="bg-gradient-to-r from-[#fbf2c0] via-[#d4af37] to-[#aa841f] bg-clip-text text-transparent">MEET</span>
+          <h1 className="font-cinzel text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white leading-[1.1] sm:leading-[1.05] mb-5 sm:mb-6 text-balance">
+            Meet the stars you love,{" "}
+            <span className="italic bg-gradient-to-r from-[#fbf2c0] via-[#d4af37] to-[#aa841f] bg-clip-text text-transparent">
+              in person.
+            </span>
           </h1>
 
-          <p className="text-base sm:text-xl md:text-2xl text-neutral-300 max-w-3xl font-light leading-relaxed mb-4">
-            Exclusive fan experiences, personal and professionally organized encounters, and verified access between fans and world-renowned talent.
+          <p className="text-base sm:text-xl md:text-2xl text-neutral-300 max-w-3xl font-light leading-relaxed mb-8 sm:mb-10">
+            Apply for exclusive fan experiences, private meet &amp; greets and official Fan Cards — vetted, secure, and made to be unforgettable.
           </p>
 
-          <p className="text-sm text-neutral-400 max-w-2xl mb-8 sm:mb-10 leading-relaxed">
-            Every booking is protected through rigorous Fan Card governance, ensuring security, legitimacy, and an unforgettable standard of entertainment hospitality.
-          </p>
-
-          {/* Primary CTA: APPLY NOW → */}
-          <div className="w-full max-w-xs flex flex-col items-center space-y-3">
-            <button
-              onClick={() => setLocation("/apply")}
-              className="btn-gold w-full py-3.5 sm:py-4 px-6 sm:px-8 rounded-xl flex items-center justify-center space-x-3 text-sm sm:text-base shadow-[0_10px_35px_rgba(212,175,55,0.25)] cursor-pointer group"
+          {/* Primary CTAs */}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mb-8 sm:mb-10">
+            <Link
+              href="/apply"
+              className="btn-gold py-3.5 sm:py-4 px-6 sm:px-8 rounded-xl inline-flex items-center justify-center space-x-3 text-sm sm:text-base shadow-[0_10px_35px_rgba(212,175,55,0.25)] cursor-pointer group"
             >
-              <span>APPLY NOW</span>
+              <span>Apply Now</span>
               <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-            </button>
-            <span className="text-xs text-neutral-500 tracking-wide">
-              Step 1: Dedicated Application Entry
-            </span>
+            </Link>
+            <a
+              href="#how-it-works"
+              className="py-3.5 sm:py-4 px-6 sm:px-8 rounded-xl inline-flex items-center justify-center border border-amber-400/50 text-amber-300 hover:text-amber-200 hover:border-amber-300 hover:bg-amber-500/10 transition-all text-sm sm:text-base font-semibold"
+            >
+              How It Works
+            </a>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-xs sm:text-sm text-neutral-400">
+            <span>Vetted applications</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+            <span>Official Fan Cards</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+            <span>Secure payments</span>
           </div>
         </div>
       </section>
@@ -174,7 +184,7 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <h2 className="font-cinzel text-3xl sm:text-4xl font-bold text-white mb-4">
-              Our Vision & Mission
+              Our Vision &amp; Mission
             </h2>
           </div>
 
@@ -203,7 +213,7 @@ export default function Home() {
       </section>
 
       {/* Cinematic Showcase Section */}
-      <section className="py-16 sm:py-20 border-t border-neutral-900 bg-[#090b10] relative">
+      <section id="how-it-works" className="py-16 sm:py-20 border-t border-neutral-900 bg-[#090b10] relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <span className="text-xs font-mono uppercase tracking-widest text-amber-400/90 block mb-2">
@@ -245,7 +255,7 @@ export default function Home() {
                 <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mb-6">
                   <Star className="w-6 h-6 text-amber-400" />
                 </div>
-                <h3 className="font-cinzel text-xl font-bold text-white mb-3">Bespoke Meet & Greets</h3>
+                <h3 className="font-cinzel text-xl font-bold text-white mb-3">Bespoke Meet &amp; Greets</h3>
                 <p className="text-neutral-400 text-sm leading-relaxed mb-6">
                   Intimate backstage access, private acoustic rehearsals, red carpet appearances, and private lounge conversations curated directly with talent management.
                 </p>
@@ -279,7 +289,7 @@ export default function Home() {
                 </li>
                 <li className="flex items-center space-x-2">
                   <CheckCircle2 className="w-4 h-4 text-amber-400" />
-                  <span>Administrator Review & Approval</span>
+                  <span>Administrator Review &amp; Approval</span>
                 </li>
               </ul>
             </div>
