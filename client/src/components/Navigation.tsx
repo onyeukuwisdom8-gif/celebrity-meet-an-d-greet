@@ -104,7 +104,7 @@ export const VisitorFooter: React.FC = () => {
             <Link href="/verify-card" className="hover:text-amber-400 transition-colors">Fan Card Registry</Link>
             <Link href="/status" className="hover:text-amber-400 transition-colors">Application Tracker</Link>
           </div>
-          <p>© {new Date().getFullYear()} CELEBRITY MEET. All rights reserved. Professional entertainment experiences.</p>
+          <p>&copy; Meet &amp; Greet &mdash; Celebrity Experiences</p>
         </div>
       </div>
     </footer>
