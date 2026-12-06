@@ -10,8 +10,8 @@ export default function Home() {
     <div className="home-landing min-h-screen flex flex-col bg-[#07080b] text-[#f1f3f7]">
       <VisitorHeader />
 
-      {/* Hero Section */}
-      <section className="relative overflow-hidden pt-10 pb-20 sm:pt-12 sm:pb-24 md:pt-20 md:pb-36">
+      {/* Hero Section — stays dark in both themes (see .hero-dark rules in index.css) */}
+      <section className="hero-dark relative overflow-hidden pt-10 pb-20 sm:pt-12 sm:pb-24 md:pt-20 md:pb-36">
         {/* Cinematic Backdrop Image with Gradients */}
         <div className="absolute inset-0 z-0 opacity-70">
           <img
