@@ -1,42 +1,55 @@
 import { describe, expect, it } from "vitest";
 import { appRouter } from "./routers";
 import type { TrpcContext } from "./_core/context";
+import { issueAdminToken } from "./adminAuth";
 
-type AuthenticatedUser = NonNullable<TrpcContext["user"]>;
+// The admin token is signed with JWT_SECRET; set a test-only secret here.
+// adminAuth reads process.env at call time, so this assignment (which runs
+// before the tests, after the hoisted imports) takes effect.
+process.env.JWT_SECRET = "test-admin-secret-for-vitest-only";
 
-function createContext(user?: AuthenticatedUser): TrpcContext {
+function createContext(token?: string): TrpcContext {
   return {
-    user,
+    user: null,
     req: {
       protocol: "https",
-      headers: {},
+      headers: token ? { "x-cm-admin-token": token } : {},
     } as TrpcContext["req"],
     res: {} as TrpcContext["res"],
   };
 }
 
-const visitor: AuthenticatedUser = {
-  id: 2,
-  openId: "visitor-user",
-  email: "visitor@example.com",
-  name: "Visitor User",
-  loginMethod: "manus",
-  role: "user",
-  createdAt: new Date(),
-  updatedAt: new Date(),
-  lastSignedIn: new Date(),
-};
+describe("password-protected Admin Panel access", () => {
+  it("rejects an unauthenticated visitor from the Admin Panel APIs", async () => {
+    const caller = appRouter.createCaller(createContext());
+    await expect(caller.admin.getApplications()).rejects.toMatchObject({
+      code: "UNAUTHORIZED",
+    });
+  });
 
-describe("private-by-URL Admin Panel access", () => {
-  it("allows an authenticated non-admin to load the unlinked Admin Panel APIs", async () => {
-    const caller = appRouter.createCaller(createContext(visitor));
+  it("rejects a caller with a forged admin token", async () => {
+    const caller = appRouter.createCaller(createContext("not-a-real-token"));
+    await expect(caller.admin.getApplications()).rejects.toMatchObject({
+      code: "UNAUTHORIZED",
+    });
+  });
 
+  it("allows a caller with a valid admin session token", async () => {
+    const token = await issueAdminToken();
+    const caller = appRouter.createCaller(createContext(token));
+    // No database in the test env, so getApplications resolves to [].
     await expect(caller.admin.getApplications()).resolves.toBeInstanceOf(Array);
   });
 
-  it("allows an unauthenticated visitor to load the unlinked Admin Panel APIs", async () => {
+  it("reports that no admin password is set when the database is absent", async () => {
     const caller = appRouter.createCaller(createContext());
+    await expect(caller.adminAuth.getStatus()).resolves.toEqual({ passwordSet: false });
+  });
 
-    await expect(caller.admin.getApplications()).resolves.toBeInstanceOf(Array);
+  it("refuses login while no admin password has been set", async () => {
+    const caller = appRouter.createCaller(createContext());
+    await expect(caller.adminAuth.login({ password: "whatever123" })).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
   });
 });
