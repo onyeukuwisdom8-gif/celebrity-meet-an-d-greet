@@ -132,10 +132,30 @@ async function createFanCardQrMetadata(req: { protocol?: string; headers: Record
   return { verificationToken, fanCardUrl, qrCodeDataUrl };
 }
 
-// The Admin Panel is intentionally unlinked and private-by-URL, but does not require
-// a visitor account or login. Keep the procedure name so the existing Admin API
-// surface and functionality remain unchanged.
-const adminProcedure = publicProcedure;
+import {
+  getAdminPasswordHash,
+  getAdminTokenFromHeaders,
+  hashAdminPassword,
+  isAdminPasswordSet,
+  issueAdminToken,
+  setAdminPasswordHash,
+  verifyAdminPassword,
+  verifyAdminToken,
+} from "./adminAuth";
+import { ADMIN_PASSWORD_MIN_LENGTH } from "../shared/const";
+
+// The Admin Panel is unlinked and private-by-URL, and is protected by a
+// password the owner creates. A signed session token (issued by
+// adminAuth.login after the password is verified) must be sent as the
+// X-CM-Admin-Token header. Without a valid token every admin procedure
+// rejects with UNAUTHORIZED.
+const adminProcedure = publicProcedure.use(async (opts) => {
+  const token = getAdminTokenFromHeaders(opts.ctx.req.headers);
+  if (!token || !(await verifyAdminToken(token))) {
+    throw new TRPCError({ code: "UNAUTHORIZED", message: "Admin sign-in required." });
+  }
+  return opts.next();
+});
 
 export const appRouter = router({
   system: systemRouter,
@@ -597,6 +617,81 @@ export const appRouter = router({
         });
 
         return payment;
+      }),
+  }),
+
+  // ----------------- ADMIN AUTH (password) -----------------
+  // Public on purpose: these are the sign-in flow itself. The password is
+  // created once (only while none is set), then verified on login. The plain
+  // password is never stored — only its scrypt hash in platform_settings.
+  adminAuth: router({
+    // Whether the owner has created an admin password yet.
+    getStatus: publicProcedure.query(async () => {
+      return { passwordSet: await isAdminPasswordSet() };
+    }),
+
+    // Create the admin password. Allowed ONLY while none is set yet, so the
+    // first person to open the Admin Panel URL sets it — the owner must do
+    // this immediately after the password gate goes live.
+    setPassword: publicProcedure
+      .input(z.object({
+        password: z.string().min(ADMIN_PASSWORD_MIN_LENGTH, `Password must be at least ${ADMIN_PASSWORD_MIN_LENGTH} characters`),
+        confirmPassword: z.string().min(1, "Please repeat the password"),
+      }))
+      .mutation(async ({ input }) => {
+        if (input.password !== input.confirmPassword) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "Passwords do not match." });
+        }
+        if (await isAdminPasswordSet()) {
+          throw new TRPCError({ code: "FORBIDDEN", message: "An admin password is already set. Sign in to change it." });
+        }
+        await setAdminPasswordHash(hashAdminPassword(input.password));
+        return { success: true } as const;
+      }),
+
+    // Verify the password and issue a 7-day session token.
+    login: publicProcedure
+      .input(z.object({ password: z.string().min(1, "Password is required") }))
+      .mutation(async ({ input }) => {
+        const hash = await getAdminPasswordHash();
+        if (!hash) {
+          throw new TRPCError({ code: "NOT_FOUND", message: "No admin password has been set yet. Create one first." });
+        }
+        if (!verifyAdminPassword(input.password, hash)) {
+          throw new TRPCError({ code: "UNAUTHORIZED", message: "Wrong password. Please try again." });
+        }
+        return { token: await issueAdminToken() };
+      }),
+
+    // Check whether a stored session token is still valid.
+    verify: publicProcedure
+      .input(z.object({ token: z.string().min(1) }))
+      .query(async ({ input }) => {
+        return { valid: await verifyAdminToken(input.token) };
+      }),
+
+    // Change the password. Needs a valid session token AND the current
+    // password, so a stolen session alone cannot lock the owner out.
+    changePassword: publicProcedure
+      .input(z.object({
+        token: z.string().min(1),
+        currentPassword: z.string().min(1, "Current password is required"),
+        newPassword: z.string().min(ADMIN_PASSWORD_MIN_LENGTH, `New password must be at least ${ADMIN_PASSWORD_MIN_LENGTH} characters`),
+        confirmPassword: z.string().min(1, "Please repeat the new password"),
+      }))
+      .mutation(async ({ input }) => {
+        if (!(await verifyAdminToken(input.token))) {
+          throw new TRPCError({ code: "UNAUTHORIZED", message: "Admin sign-in required." });
+        }
+        const hash = await getAdminPasswordHash();
+        if (!hash || !verifyAdminPassword(input.currentPassword, hash)) {
+          throw new TRPCError({ code: "UNAUTHORIZED", message: "Current password is wrong." });
+        }
+        if (input.newPassword !== input.confirmPassword) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "New passwords do not match." });
+        }
+        await setAdminPasswordHash(hashAdminPassword(input.newPassword));
+        return { success: true } as const;
       }),
   }),
 
