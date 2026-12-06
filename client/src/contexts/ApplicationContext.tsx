@@ -10,7 +10,7 @@ export interface ApplicantState {
   
   // Fan Card state
   fanCardId: string;
-  fanCardTier: "PREMIUM" | "STANDARD" | "VIP";
+  fanCardTier: "PREMIUM" | "STANDARD" | "VIP" | "ELITE" | "ROYAL";
   fanCardStatus: string;
   
   // Meet & Greet selection
@@ -27,7 +27,7 @@ interface ApplicationContextType extends ApplicantState {
   setEmail: (email: string) => void;
   setApplicantDetails: (details: Partial<ApplicantState>) => void;
   setCountry: (code: string, name: string, currency: string) => void;
-  setFanCard: (id: string, tier: "PREMIUM" | "STANDARD" | "VIP", status: string) => void;
+  setFanCard: (id: string, tier: "PREMIUM" | "STANDARD" | "VIP" | "ELITE" | "ROYAL", status: string) => void;
   setCelebrity: (id: string, name: string, category: string) => void;
   setReferenceId: (ref: string) => void;
   setMeetAndGreetTier: (tier: "PREMIUM" | "STANDARD" | "VIP") => void;
@@ -76,7 +76,7 @@ export const ApplicationProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const setApplicantDetails = (details: Partial<ApplicantState>) => setState(prev => ({ ...prev, ...details }));
   const setCountry = (countryCode: string, countryName: string, currencyCode: string) =>
     setState(prev => ({ ...prev, countryCode, countryName, currencyCode }));
-  const setFanCard = (fanCardId: string, fanCardTier: "PREMIUM" | "STANDARD" | "VIP", fanCardStatus: string) =>
+  const setFanCard = (fanCardId: string, fanCardTier: "PREMIUM" | "STANDARD" | "VIP" | "ELITE" | "ROYAL", fanCardStatus: string) =>
     setState(prev => ({ ...prev, fanCardId, fanCardTier, fanCardStatus }));
   const setCelebrity = (selectedCelebrityId: string, selectedCelebrityName: string, selectedCelebrityCategory: string) =>
     setState(prev => ({ ...prev, selectedCelebrityId, selectedCelebrityName, selectedCelebrityCategory }));
