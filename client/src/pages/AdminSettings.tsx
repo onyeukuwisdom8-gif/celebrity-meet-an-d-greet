@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { trpc } from "../lib/trpc";
 import { ADMIN_TOKEN_STORAGE_KEY } from "@shared/const";
+import PasswordField from "../components/PasswordField";
 import {
   ShieldCheck,
   Building2,
@@ -332,46 +333,31 @@ export default function AdminSettings() {
             Change the password that opens this admin panel. You will stay signed in on this device; other devices must sign in again with the new password.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <label className="block text-xs font-mono uppercase tracking-wider text-neutral-400 mb-1.5">
-                Current password *
-              </label>
-              <input
-                type="password"
-                required
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                autoComplete="current-password"
-                className="w-full bg-[#10121a] border border-neutral-700 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-mono"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-mono uppercase tracking-wider text-neutral-400 mb-1.5">
-                New password *
-              </label>
-              <input
-                type="password"
-                required
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                autoComplete="new-password"
-                placeholder="At least 8 characters"
-                className="w-full bg-[#10121a] border border-neutral-700 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-mono"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-mono uppercase tracking-wider text-neutral-400 mb-1.5">
-                Repeat new password *
-              </label>
-              <input
-                type="password"
-                required
-                value={confirmNewPassword}
-                onChange={(e) => setConfirmNewPassword(e.target.value)}
-                autoComplete="new-password"
-                className="w-full bg-[#10121a] border border-neutral-700 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-mono"
-              />
-            </div>
+            <PasswordField
+              label="Current password *"
+              required
+              value={currentPassword}
+              onChange={setCurrentPassword}
+              autoComplete="current-password"
+              inputClassName="w-full bg-[#10121a] border border-neutral-700 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-mono"
+            />
+            <PasswordField
+              label="New password *"
+              required
+              value={newPassword}
+              onChange={setNewPassword}
+              autoComplete="new-password"
+              placeholder="At least 8 characters"
+              inputClassName="w-full bg-[#10121a] border border-neutral-700 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-mono"
+            />
+            <PasswordField
+              label="Repeat new password *"
+              required
+              value={confirmNewPassword}
+              onChange={setConfirmNewPassword}
+              autoComplete="new-password"
+              inputClassName="w-full bg-[#10121a] border border-neutral-700 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-mono"
+            />
           </div>
           <button
             type="submit"
