@@ -120,3 +120,18 @@ html:not(.dark) .home-landing section .text-neutral-500 {
   color: #211d18;
   font-weight: 700;
 }
+
+/* The hero stays dark in light mode. Its picture is dark gold waves and its
+   text is white, so the dark gradient overlays that shade the picture must
+   stay dark too. The light-theme rules above flip those overlays to cream,
+   which fogs the picture with a white wash. These rules win back the dark
+   hero (they are more specific, and they come later in this file). */
+html:not(.dark) section.hero-dark { background-color: #07080b; }
+html:not(.dark) section.hero-dark .from-\[\#07080b\] { --tw-gradient-from: #07080b; }
+html:not(.dark) section.hero-dark .via-\[\#07080b\]\/60 { --tw-gradient-via: rgba(7, 8, 11, 0.6); }
+html:not(.dark) section.hero-dark .to-\[\#07080b\] { --tw-gradient-to: #07080b; }
+html:not(.dark) section.hero-dark .text-white { color: #ffffff; }
+html:not(.dark) section.hero-dark .border-neutral-700 { border-color: #404040; }
+html:not(.dark) .home-landing section.hero-dark .text-neutral-200 { color: #e5e5e5; font-weight: 600; }
+html:not(.dark) .home-landing section.hero-dark .text-neutral-300 { color: #d4d4d4; font-weight: 300; }
+html:not(.dark) .home-landing section.hero-dark .text-neutral-400 { color: #a3a3a3; font-weight: 400; }
