@@ -79,7 +79,7 @@ export const fanCards = mysqlTable("fan_cards", {
   applicantId: int("applicantId").notNull(),
   holderName: varchar("holderName", { length: 255 }).notNull(),
   email: varchar("email", { length: 320 }).notNull(),
-  tier: mysqlEnum("tier", ["PREMIUM", "STANDARD", "VIP"]).notNull(),
+  tier: mysqlEnum("tier", ["PREMIUM", "STANDARD", "VIP", "ELITE", "ROYAL"]).notNull(),
   status: mysqlEnum("status", ["pending", "active", "expired", "revoked"]).default("pending").notNull(),
   countryCode: varchar("countryCode", { length: 8 }).notNull(),
   issuedAt: timestamp("issuedAt"),
@@ -103,7 +103,7 @@ export const applications = mysqlTable("applications", {
   status: mysqlEnum("status", ["pending", "under_review", "approved", "rejected", "completed"]).default("pending").notNull(),
   
   // Selection details
-  fanCardTier: mysqlEnum("fanCardTier", ["PREMIUM", "STANDARD", "VIP"]),
+  fanCardTier: mysqlEnum("fanCardTier", ["PREMIUM", "STANDARD", "VIP", "ELITE", "ROYAL"]),
   fanCardId: varchar("fanCardId", { length: 64 }),
   celebrityId: varchar("celebrityId", { length: 64 }),
   celebrityName: varchar("celebrityName", { length: 255 }),
@@ -127,7 +127,7 @@ export type Application = typeof applications.$inferSelect;
 export type InsertApplication = typeof applications.$inferInsert;
 
 /**
- * Payments table for Bank Transfer and Cryptocurrency
+ * Payments table for Bank Transfer, Cryptocurrency and Card (Flutterwave)
  * Statuses: 'pending' | 'submitted' | 'confirmed' | 'failed' | 'rejected'
  */
 export const payments = mysqlTable("payments", {
@@ -136,7 +136,7 @@ export const payments = mysqlTable("payments", {
   applicationId: int("applicationId").notNull(),
   applicantId: int("applicantId").notNull(),
   purpose: mysqlEnum("purpose", ["FAN_CARD", "MEET_AND_GREET"]).notNull(),
-  method: mysqlEnum("method", ["BANK_TRANSFER", "CRYPTOCURRENCY"]).notNull(),
+  method: mysqlEnum("method", ["BANK_TRANSFER", "CRYPTOCURRENCY", "CARD"]).notNull(),
   
   status: mysqlEnum("status", ["pending", "submitted", "confirmed", "failed", "rejected"]).default("pending").notNull(),
   

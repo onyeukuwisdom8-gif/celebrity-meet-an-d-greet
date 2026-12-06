@@ -1,0 +1,2 @@
+ALTER TABLE `applications` MODIFY COLUMN `fanCardTier` enum('PREMIUM','STANDARD','VIP','ELITE','ROYAL');--> statement-breakpoint
+ALTER TABLE `fan_cards` MODIFY COLUMN `tier` enum('PREMIUM','STANDARD','VIP','ELITE','ROYAL') NOT NULL;
