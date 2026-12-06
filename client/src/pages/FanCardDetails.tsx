@@ -35,6 +35,8 @@ export default function FanCardDetails() {
     PREMIUM: 200,
     STANDARD: 500,
     VIP: 700,
+    ELITE: 1023,
+    ROYAL: 1200,
   };
   const baseUsd = tierPrices[fanCardTier] || 200;
   const converted = convertUsd(baseUsd, currencyCode);

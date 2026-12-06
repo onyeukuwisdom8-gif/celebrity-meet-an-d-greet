@@ -4,7 +4,7 @@ import { VisitorHeader, VisitorFooter } from "../components/Navigation";
 import { useApplication } from "../contexts/ApplicationContext";
 import { CountrySelector } from "../components/CountrySelector";
 import { convertUsd } from "../../../shared/catalogData";
-import { Crown, Star, ShieldCheck, ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { Crown, Star, ShieldCheck, Award, Gem, ArrowLeft, ArrowRight, Check } from "lucide-react";
 
 export default function FanCardPlans() {
   const [, setLocation] = useLocation();
@@ -56,9 +56,39 @@ export default function FanCardPlans() {
       icon: Crown,
       recommended: false,
     },
+    {
+      id: "ELITE" as const,
+      name: "ELITE",
+      usdPrice: 1023,
+      description: "Beyond VIP: private celebrity salon access, front-row reserved seating, and a personal liaison from arrival to farewell.",
+      features: [
+        "All VIP tier benefits included",
+        "Private celebrity salon access",
+        "Front-row reserved seating",
+        "Personal event liaison",
+        "Priority 12-Hour Administrator Review",
+      ],
+      icon: Award,
+      recommended: false,
+    },
+    {
+      id: "ROYAL" as const,
+      name: "ROYAL",
+      usdPrice: 1200,
+      description: "The highest honour: red-carpet arrival, a private meet-and-greet suite, and a dedicated management liaison for the whole experience.",
+      features: [
+        "All Elite tier benefits included",
+        "Red-carpet arrival & private meet-and-greet suite",
+        "Dedicated management liaison",
+        "Guaranteed same-day Administrator Review",
+        "Exclusive royal gift ensemble",
+      ],
+      icon: Gem,
+      recommended: false,
+    },
   ];
 
-  const handleSelectTier = (tierId: "PREMIUM" | "STANDARD" | "VIP") => {
+  const handleSelectTier = (tierId: "PREMIUM" | "STANDARD" | "VIP" | "ELITE" | "ROYAL") => {
     setFanCard("", tierId, "pending");
     setLocation("/fan-card/details");
   };
@@ -101,7 +131,7 @@ export default function FanCardPlans() {
           </div>
         </div>
 
-        {/* 3 Tier Cards */}
+        {/* 5 Tier Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
           {tiers.map((tier) => {
             const converted = convertUsd(tier.usdPrice, currencyCode);

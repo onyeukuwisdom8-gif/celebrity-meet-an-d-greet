@@ -7,6 +7,7 @@ import {
   ShieldCheck,
   Building2,
   Coins,
+  CreditCard,
   ArrowLeft,
   Save,
   Loader2,
@@ -28,6 +29,10 @@ export default function AdminSettings() {
   const [ethWallet, setEthWallet] = useState("");
   const [solWallet, setSolWallet] = useState("");
   const [polWallet, setPolWallet] = useState("");
+
+  // Card payments (Flutterwave public key). The secret key is never entered
+  // here — it lives only as an environment variable on the server.
+  const [flutterwavePublicKey, setFlutterwavePublicKey] = useState("");
 
   // Admin password change (the password gate that protects this panel).
   const [currentPassword, setCurrentPassword] = useState("");
@@ -82,20 +87,61 @@ export default function AdminSettings() {
           if (item.asset === "POL") setPolWallet(item.walletAddress || "");
         });
       }
+
+      if (typeof settingsQuery.data.flutterwavePublicKey === "string") {
+        setFlutterwavePublicKey(settingsQuery.data.flutterwavePublicKey);
+      }
     }
   }, [settingsQuery.data]);
 
-  const updateMutation = trpc.admin.updateSettings.useMutation({
+  // Bank details and crypto wallets save separately, so the admin can save
+  // one without having to fill in the other. The server accepts each section
+  // on its own (both fields are optional in updateSettings).
+  const saveBankMutation = trpc.admin.updateSettings.useMutation({
     onSuccess: () => {
-      toast.success("Administrator payment settings saved successfully.");
+      toast.success("Bank transfer details saved successfully.");
       settingsQuery.refetch();
     },
     onError: (err) => {
-      toast.error(err.message || "Failed to update settings.");
+      toast.error(err.message || "Failed to save bank details.");
     },
   });
 
-  const handleSave = (e: React.FormEvent) => {
+  const saveCryptoMutation = trpc.admin.updateSettings.useMutation({
+    onSuccess: () => {
+      toast.success("Cryptocurrency addresses saved successfully.");
+      settingsQuery.refetch();
+    },
+    onError: (err) => {
+      toast.error(err.message || "Failed to save crypto addresses.");
+    },
+  });
+
+  const saveFlutterwaveMutation = trpc.admin.updateSettings.useMutation({
+    onSuccess: () => {
+      toast.success("Flutterwave key saved successfully.");
+      settingsQuery.refetch();
+    },
+    onError: (err) => {
+      toast.error(err.message || "Failed to save the Flutterwave key.");
+    },
+  });
+
+  const handleSaveBank = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    saveBankMutation.mutate({
+      bankDetails: {
+        accountHolder: bankHolder.trim(),
+        bank: bankName.trim(),
+        accountNumber: accNumber.trim(),
+        routingSwift: routingSwift.trim(),
+        instructions: instructions.trim(),
+      },
+    });
+  };
+
+  const handleSaveCrypto = (e: React.FormEvent) => {
     e.preventDefault();
 
     const cryptoWallets = [
@@ -125,16 +171,13 @@ export default function AdminSettings() {
       },
     ];
 
-    updateMutation.mutate({
-      bankDetails: {
-        accountHolder: bankHolder.trim(),
-        bank: bankName.trim(),
-        accountNumber: accNumber.trim(),
-        routingSwift: routingSwift.trim(),
-        instructions: instructions.trim(),
-      },
-      cryptoWallets,
-    });
+    saveCryptoMutation.mutate({ cryptoWallets });
+  };
+
+  const handleSaveFlutterwave = (e: React.FormEvent) => {
+    e.preventDefault();
+    // Empty clears the key and hides card payments on the payment page.
+    saveFlutterwaveMutation.mutate({ flutterwavePublicKey: flutterwavePublicKey.trim() });
   };
 
   return (
@@ -161,7 +204,7 @@ export default function AdminSettings() {
           </p>
         </div>
 
-        <form onSubmit={handleSave} className="space-y-8">
+        <form onSubmit={handleSaveBank} className="space-y-8">
           {/* Bank Transfer Configuration */}
           <div className="card-luxury p-8 rounded-2xl border border-neutral-800 space-y-5">
             <div className="flex items-center space-x-3 border-b border-neutral-800 pb-4">
@@ -238,6 +281,23 @@ export default function AdminSettings() {
             </div>
           </div>
 
+          <button
+            type="submit"
+            disabled={saveBankMutation.isPending}
+            className="btn-gold py-4 px-8 rounded-xl text-sm font-bold flex items-center justify-center space-x-2 cursor-pointer disabled:opacity-50"
+          >
+            {saveBankMutation.isPending ? (
+              <Loader2 className="w-5 h-5 animate-spin" />
+            ) : (
+              <>
+                <Save className="w-5 h-5" />
+                <span>SAVE BANK DETAILS</span>
+              </>
+            )}
+          </button>
+        </form>
+
+        <form onSubmit={handleSaveCrypto} className="space-y-8">
           {/* Cryptocurrency Wallets Configuration */}
           <div className="card-luxury p-8 rounded-2xl border border-neutral-800 space-y-5">
             <div className="flex items-center space-x-3 border-b border-neutral-800 pb-4">
@@ -307,15 +367,61 @@ export default function AdminSettings() {
 
           <button
             type="submit"
-            disabled={updateMutation.isPending}
+            disabled={saveCryptoMutation.isPending}
             className="btn-gold py-4 px-8 rounded-xl text-sm font-bold flex items-center justify-center space-x-2 cursor-pointer disabled:opacity-50"
           >
-            {updateMutation.isPending ? (
+            {saveCryptoMutation.isPending ? (
               <Loader2 className="w-5 h-5 animate-spin" />
             ) : (
               <>
                 <Save className="w-5 h-5" />
-                <span>SAVE CONFIGURATION CHANGES</span>
+                <span>SAVE CRYPTO ADDRESSES</span>
+              </>
+            )}
+          </button>
+        </form>
+
+        {/* Card Payment (Flutterwave) */}
+        <form onSubmit={handleSaveFlutterwave} className="card-luxury p-8 rounded-2xl border border-neutral-800 space-y-5">
+          <div className="flex items-center space-x-3 border-b border-neutral-800 pb-4">
+            <CreditCard className="w-5 h-5 text-amber-400" />
+            <h2 className="font-cinzel text-lg font-bold text-white">
+              Card Payment (Flutterwave)
+            </h2>
+          </div>
+          <p className="text-xs text-neutral-400">
+            Fans can pay by card on the payment page using your Flutterwave account (same as Bright Path Giving). Card payments are verified with Flutterwave automatically — no manual check is needed. The secret key is never entered here; it lives only as an environment variable on the server.
+          </p>
+          <p className="text-xs">
+            {settingsQuery.data?.cardReady ? (
+              <span className="text-emerald-400 font-bold">Card payments are live.</span>
+            ) : (
+              <span className="text-amber-300">Card payments are not live yet — the server secret key (FLUTTERWAVE_SECRET_KEY) still needs to be set on Railway.</span>
+            )}
+          </p>
+          <div>
+            <label className="block text-xs font-mono uppercase tracking-wider text-neutral-400 mb-1.5">
+              Flutterwave Public Key
+            </label>
+            <input
+              type="text"
+              value={flutterwavePublicKey}
+              onChange={(e) => setFlutterwavePublicKey(e.target.value)}
+              placeholder="FLWPUBK-..."
+              className="w-full bg-[#10121a] border border-neutral-700 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-mono"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={saveFlutterwaveMutation.isPending}
+            className="btn-gold py-4 px-8 rounded-xl text-sm font-bold flex items-center justify-center space-x-2 cursor-pointer disabled:opacity-50"
+          >
+            {saveFlutterwaveMutation.isPending ? (
+              <Loader2 className="w-5 h-5 animate-spin" />
+            ) : (
+              <>
+                <Save className="w-5 h-5" />
+                <span>SAVE FLUTTERWAVE KEY</span>
               </>
             )}
           </button>

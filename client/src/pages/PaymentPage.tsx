@@ -5,6 +5,7 @@ import { trpc } from "../lib/trpc";
 import {
   Building2,
   Coins,
+  CreditCard,
   Copy,
   Check,
   ShieldCheck,
@@ -15,14 +16,52 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+// Flutterwave inline checkout (https://checkout.flutterwave.com/v3.js).
+// Loaded on demand only when the fan picks "Pay by Card".
+declare global {
+  interface Window {
+    FlutterwaveCheckout?: (config: {
+      public_key: string;
+      tx_ref: string;
+      amount: number;
+      currency: string;
+      payment_options: string;
+      customer: { email: string; name: string };
+      customizations: { title: string; description: string };
+      callback: (data: { transaction_id: string | number; tx_ref: string; status: string }) => void;
+      onclose: () => void;
+    }) => void;
+  }
+}
+
+function loadFlutterwaveScript(): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (window.FlutterwaveCheckout) return resolve();
+    const src = "https://checkout.flutterwave.com/v3.js";
+    const existing = document.querySelector(`script[src="${src}"]`);
+    if (existing) {
+      existing.addEventListener("load", () => resolve());
+      existing.addEventListener("error", () => reject(new Error("Failed to load Flutterwave checkout")));
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = src;
+    script.async = true;
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error("Failed to load Flutterwave checkout"));
+    document.body.appendChild(script);
+  });
+}
+
 export default function PaymentPage() {
   const [, params] = useRoute("/payment/:refId");
   const [, setLocation] = useLocation();
   const refId = params?.refId || "";
 
-  const [paymentMethod, setPaymentMethod] = useState<"BANK_TRANSFER" | "CRYPTOCURRENCY">("BANK_TRANSFER");
+  const [paymentMethod, setPaymentMethod] = useState<"BANK_TRANSFER" | "CRYPTOCURRENCY" | "CARD">("BANK_TRANSFER");
   const [selectedCryptoAsset, setSelectedCryptoAsset] = useState<string>("BTC");
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [cardBusy, setCardBusy] = useState(false);
 
   // Form details for verification submission
   const [payerBankName, setPayerBankName] = useState("");
@@ -46,6 +85,58 @@ export default function PaymentPage() {
     },
   });
 
+  // Card payment: Flutterwave verifies the charge, then this records it as
+  // confirmed. The server checks the transaction with Flutterwave directly.
+  const verifyCardMutation = trpc.payment.verifyCardPayment.useMutation({
+    onSuccess: () => {
+      setCardBusy(false);
+      toast.success("Card payment confirmed. Thank you!");
+      applicationQuery.refetch();
+    },
+    onError: (err) => {
+      setCardBusy(false);
+      toast.error(err.message || "Card payment could not be confirmed.");
+    },
+  });
+
+  const handleCardPayment = async () => {
+    const publicKey = paymentConfigQuery.data?.flutterwavePublicKey;
+    const app = applicationQuery.data?.application;
+    const person = applicationQuery.data?.applicant;
+    if (!publicKey || !app || !person?.email) return;
+    // Binds this checkout to this application; the server rejects any
+    // transaction whose reference does not start with this prefix.
+    const txRef = `CMG-${app.referenceId}-${Date.now()}`;
+    setCardBusy(true);
+    try {
+      await loadFlutterwaveScript();
+      if (!window.FlutterwaveCheckout) throw new Error("Flutterwave checkout did not load.");
+      window.FlutterwaveCheckout({
+        public_key: publicKey,
+        tx_ref: txRef,
+        amount: Number(app.baseAmountUsd),
+        currency: "USD",
+        payment_options: "card",
+        customer: { email: person.email, name: person.fullName || person.email },
+        customizations: {
+          title: "Celebrity Meet and Greet",
+          description: `Payment for ${app.referenceId}`,
+        },
+        callback: (data) => {
+          verifyCardMutation.mutate({
+            referenceId: app.referenceId,
+            transactionId: String(data.transaction_id),
+            txRef: data.tx_ref || txRef,
+          });
+        },
+        onclose: () => setCardBusy(false),
+      });
+    } catch {
+      setCardBusy(false);
+      toast.error("Could not open the card payment window. Please try again.");
+    }
+  };
+
   const handleCopy = (text: string, key: string) => {
     navigator.clipboard.writeText(text);
     setCopiedKey(key);
@@ -55,6 +146,8 @@ export default function PaymentPage() {
 
   const handlePaymentSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    // Card payments use the Flutterwave checkout, not this remittance form.
+    if (paymentMethod === "CARD") return;
     if (paymentMethod === "CRYPTOCURRENCY" && !txHash.trim()) {
       toast.error("Please enter the transaction hash or wallet sending address for verification.");
       return;
@@ -108,6 +201,8 @@ export default function PaymentPage() {
   const cryptoWallets = paymentConfigQuery.data?.cryptoWallets || [];
   const bankConfigured = Boolean(bankConfig.accountHolder && bankConfig.bank && bankConfig.accountNumber && bankConfig.routingSwift);
   const configuredCryptoWallets = cryptoWallets.filter((wallet) => Boolean(wallet.walletAddress));
+  // Card appears only when the server can verify payments (public key + secret key set).
+  const cardEnabled = Boolean(paymentConfigQuery.data?.cardEnabled);
 
   const latestPayment = existingPayments[0];
   const isSubmitted = latestPayment?.status === "submitted" || latestPayment?.status === "confirmed";
@@ -199,7 +294,7 @@ export default function PaymentPage() {
           {/* Payment Method Selector & Details */}
           <div className="lg:col-span-2 space-y-6">
             {/* Method Tabs */}
-            <div className="grid grid-cols-2 gap-4">
+            <div className={`grid gap-4 ${cardEnabled ? "grid-cols-3" : "grid-cols-2"}`}>
               <button
                 type="button"
                 onClick={() => setPaymentMethod("BANK_TRANSFER")}
@@ -225,6 +320,21 @@ export default function PaymentPage() {
                 <Coins className="w-5 h-5 text-amber-400" />
                 <span>Cryptocurrency</span>
               </button>
+
+              {cardEnabled && (
+                <button
+                  type="button"
+                  onClick={() => setPaymentMethod("CARD")}
+                  className={`p-4 rounded-xl border flex items-center justify-center space-x-3 text-sm font-bold transition-all cursor-pointer ${
+                    paymentMethod === "CARD"
+                      ? "bg-[#181a24] border-amber-400 text-white shadow-md shadow-amber-500/10"
+                      : "bg-[#0f1118] border-neutral-800 text-neutral-400 hover:text-white"
+                  }`}
+                >
+                  <CreditCard className="w-5 h-5 text-amber-400" />
+                  <span>Pay by Card</span>
+                </button>
+              )}
             </div>
 
             {/* TAB 1: BANK TRANSFER DETAILS */}
@@ -390,7 +500,57 @@ export default function PaymentPage() {
               </div>
             )}
 
+            {/* TAB 3: PAY BY CARD (Flutterwave) */}
+            {paymentMethod === "CARD" && (
+              <div className="card-luxury p-8 rounded-2xl border border-neutral-800 space-y-6">
+                <div>
+                  <h3 className="font-cinzel text-lg font-bold text-white mb-1">
+                    Pay Securely by Card
+                  </h3>
+                  <p className="text-xs text-neutral-400 leading-relaxed">
+                    Pay ${Number(application.baseAmountUsd).toFixed(2)} USD with your card through Flutterwave's secure checkout. Your card details never touch this site — they are entered only on Flutterwave's payment page. Once the payment is confirmed, your application moves forward automatically; no remittance note is needed.
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-xl bg-[#10121a] border border-neutral-800 font-mono text-xs space-y-2">
+                  <div className="flex justify-between">
+                    <span className="text-neutral-500">Amount due:</span>
+                    <span className="text-white font-bold">${Number(application.baseAmountUsd).toFixed(2)} USD</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-neutral-500">Reference:</span>
+                    <span className="text-amber-300 font-bold">{application.referenceId}</span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleCardPayment}
+                  disabled={cardBusy || verifyCardMutation.isPending || isSubmitted}
+                  className="btn-gold w-full py-4 px-6 rounded-xl flex items-center justify-center space-x-2 text-sm font-bold tracking-wide cursor-pointer disabled:opacity-60"
+                >
+                  {cardBusy || verifyCardMutation.isPending ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>{verifyCardMutation.isPending ? "Confirming your payment..." : "Opening secure checkout..."}</span>
+                    </>
+                  ) : (
+                    <>
+                      <CreditCard className="w-4 h-4" />
+                      <span>PAY ${Number(application.baseAmountUsd).toFixed(2)} WITH CARD</span>
+                    </>
+                  )}
+                </button>
+
+                <p className="text-[11px] text-neutral-500 leading-relaxed flex items-start space-x-2">
+                  <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                  <span>Protected by Flutterwave. If the payment does not go through, nothing is charged and you can try again or use bank transfer or cryptocurrency instead.</span>
+                </p>
+              </div>
+            )}
+
             {/* Submission Form for Remittance Proof */}
+            {paymentMethod !== "CARD" && (
             <form onSubmit={handlePaymentSubmit} className="card-luxury p-8 rounded-2xl border border-neutral-800 space-y-5">
               <h3 className="font-cinzel text-base font-bold text-white">
                 Submit Remittance Notification
@@ -460,6 +620,7 @@ export default function PaymentPage() {
                 )}
               </button>
             </form>
+            )}
           </div>
 
           {/* Sidebar Summary & Policies */}

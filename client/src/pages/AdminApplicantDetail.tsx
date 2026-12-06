@@ -28,7 +28,7 @@ export default function AdminApplicantDetail() {
   const applicationId = Number(params?.id || 0);
 
   const [adminNotes, setAdminNotes] = useState("");
-  const [selectedTier, setSelectedTier] = useState<"PREMIUM" | "STANDARD" | "VIP">("PREMIUM");
+  const [selectedTier, setSelectedTier] = useState<"PREMIUM" | "STANDARD" | "VIP" | "ELITE" | "ROYAL">("PREMIUM");
   const [messageReply, setMessageReply] = useState("");
   const [artworkFile, setArtworkFile] = useState<File | null>(null);
   const [qrFile, setQrFile] = useState<File | null>(null);
@@ -155,7 +155,7 @@ export default function AdminApplicantDetail() {
   const { application, applicant, payments, messages, fanCard } = data;
 
   const handleGenerateId = () => {
-    const tierToIssue = (application.fanCardTier as "PREMIUM" | "STANDARD" | "VIP") || selectedTier;
+    const tierToIssue = (application.fanCardTier as "PREMIUM" | "STANDARD" | "VIP" | "ELITE" | "ROYAL") || selectedTier;
     generateIdMutation.mutate({
       applicationId: application.id,
       tier: tierToIssue,
