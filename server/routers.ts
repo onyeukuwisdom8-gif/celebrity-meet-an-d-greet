@@ -42,6 +42,15 @@ import { desc, eq } from "drizzle-orm";
 import { applicants, fanCards, applications, payments } from "../drizzle/schema";
 import { storagePut } from "./storage";
 
+// Card payments (Flutterwave) — same Flutterwave account as Bright Path Giving.
+// The PUBLIC key is public by design (it ships in the checkout page) and is
+// the default until the admin saves a different one in Settings. The SECRET
+// key is never stored here — it lives only as the FLUTTERWAVE_SECRET_KEY
+// environment variable on the server (Railway), and card payments stay hidden
+// until it is set.
+const FLUTTERWAVE_PUBLIC_KEY = "FLWPUBK-d9326ecd838849e13109bb702fe2c190-X";
+const FLUTTERWAVE_SETTING_KEY = "flutterwave_public_key";
+
 export function toPublicFanCard(card: StoredFanCard) {
   return {
     fanCardId: card.fanCardId,
@@ -354,7 +363,7 @@ export const appRouter = router({
         countryCode: z.string(),
         countryName: z.string(),
         currencyCode: z.string(),
-        tier: z.enum(["PREMIUM", "STANDARD", "VIP"]),
+        tier: z.enum(["PREMIUM", "STANDARD", "VIP", "ELITE", "ROYAL"]),
         applicantNotes: z.string().optional(),
       }))
       .mutation(async ({ input }) => {
@@ -367,10 +376,12 @@ export const appRouter = router({
           currencyCode: input.currencyCode,
         });
 
-        const tierPricing: Record<"PREMIUM" | "STANDARD" | "VIP", number> = {
+        const tierPricing: Record<"PREMIUM" | "STANDARD" | "VIP" | "ELITE" | "ROYAL", number> = {
           PREMIUM: 200,
           STANDARD: 500,
           VIP: 700,
+          ELITE: 1023,
+          ROYAL: 1200,
         };
         const baseAmountUsd = tierPricing[input.tier];
         const conversion = convertUsd(baseAmountUsd, input.currencyCode);
@@ -533,10 +544,11 @@ export const appRouter = router({
 
   // Payment router
   payment: router({
-    // Get Payment Configuration (Bank Transfer info and Crypto addresses)
+    // Get Payment Configuration (Bank Transfer info, Crypto addresses, Card)
     getConfig: publicProcedure.query(async () => {
       const bankConfigStr = await getSetting("bank_transfer_config", "{}");
       const cryptoConfigStr = await getSetting("crypto_wallets_config", "[]");
+      const flutterwavePublicKey = await getSetting(FLUTTERWAVE_SETTING_KEY, FLUTTERWAVE_PUBLIC_KEY);
       return {
         bankDetails: JSON.parse(bankConfigStr || "{}"),
         cryptoWallets: JSON.parse(cryptoConfigStr || "[]") as Array<{
@@ -544,7 +556,12 @@ export const appRouter = router({
           name: string;
           network: string;
           walletAddress: string;
-        }>
+        }>,
+        flutterwavePublicKey,
+        // Card payments only appear when the server can verify them: the
+        // public key for checkout AND the secret key (Railway env var) for
+        // verification. Until the secret key is set, the card tab stays hidden.
+        cardEnabled: Boolean(flutterwavePublicKey) && Boolean(process.env.FLUTTERWAVE_SECRET_KEY),
       };
     }),
 
@@ -612,6 +629,104 @@ export const appRouter = router({
         });
 
         // Update application status to under_review
+        await updateApplicationRecord(application.id, {
+          status: "under_review"
+        });
+
+        return payment;
+      }),
+
+    // Verify a Flutterwave card payment. The visitor pays by card in
+    // Flutterwave's checkout; the browser reports the transaction, but the
+    // site NEVER trusts the browser's word — the server verifies the
+    // transaction directly with Flutterwave using the secret key, checks the
+    // amount, currency and reference, and only then records the payment as
+    // confirmed (funds received — no manual check needed for card).
+    verifyCardPayment: publicProcedure
+      .input(z.object({
+        referenceId: z.string(),
+        transactionId: z.string().min(1),
+        txRef: z.string().min(1),
+      }))
+      .mutation(async ({ input }) => {
+        // The secret key lives only on the server (Railway env var) — never
+        // in the site code and never in chat. Without it, card payments
+        // cannot be verified, so the card tab stays hidden (see getConfig).
+        const secretKey = process.env.FLUTTERWAVE_SECRET_KEY;
+        if (!secretKey) {
+          throw new TRPCError({
+            code: "PRECONDITION_FAILED",
+            message: "Card payment verification is not configured yet. Please contact the concierge team.",
+          });
+        }
+
+        const application = await getApplicationByReference(input.referenceId);
+        if (!application) throw new TRPCError({ code: "NOT_FOUND", message: "Application not found" });
+
+        // The transaction must belong to this application: the tx_ref the
+        // site creates always starts with CMG-<referenceId>-.
+        const expectedTxRefPrefix = `CMG-${application.referenceId}-`;
+        if (!input.txRef.startsWith(expectedTxRefPrefix)) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "This payment does not belong to this application." });
+        }
+
+        // Idempotency: a verified card payment is never recorded twice.
+        const existing = await getPaymentsForApplication(application.id);
+        const alreadyVerified = existing.find(
+          (p) => p.method === "CARD" && p.status === "confirmed" && p.txHash === input.transactionId
+        );
+        if (alreadyVerified) return alreadyVerified;
+
+        // Verify directly with Flutterwave.
+        let verification: any;
+        try {
+          const resp = await fetch(
+            `https://api.flutterwave.com/v3/transactions/${encodeURIComponent(input.transactionId)}/verify`,
+            { headers: { Authorization: `Bearer ${secretKey}` } }
+          );
+          verification = await resp.json();
+        } catch {
+          throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Could not reach the payment provider. Please try again." });
+        }
+
+        const data = verification?.data;
+        if (!data || data.status !== "successful") {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "The card payment was not successful." });
+        }
+        if (data.tx_ref !== input.txRef) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "Payment reference does not match." });
+        }
+        if (data.currency !== "USD") {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "Card payment must be in USD." });
+        }
+        if (Number(data.amount) < Number(application.baseAmountUsd) - 0.01) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "The amount paid is less than the amount due." });
+        }
+
+        const paymentReference = "PAY-" + Math.floor(100000 + Math.random() * 900000);
+        const purpose = application.type === "FAN_CARD_APPLICATION" ? "FAN_CARD" : "MEET_AND_GREET";
+
+        const payment = await createPaymentRecord({
+          paymentReference,
+          applicationId: application.id,
+          applicantId: application.applicantId,
+          purpose,
+          method: "CARD",
+          status: "confirmed", // Funds verified with Flutterwave — no manual check needed
+          baseAmountUsd: application.baseAmountUsd,
+          currency: "USD", // Card is charged in USD
+          amountCharged: String(data.amount),
+          cryptoAsset: null,
+          cryptoNetwork: null,
+          cryptoWalletAddress: null,
+          txHash: String(data.id),
+          bankName: null,
+          payerReference: input.txRef,
+          submittedAt: new Date(),
+          verifiedAt: new Date(),
+        });
+
+        // Update application status to under_review (admin still approves the application itself)
         await updateApplicationRecord(application.id, {
           status: "under_review"
         });
@@ -803,7 +918,7 @@ export const appRouter = router({
     generateFanCardId: adminProcedure
       .input(z.object({
         applicationId: z.number(),
-        tier: z.enum(["PREMIUM", "STANDARD", "VIP"]),
+        tier: z.enum(["PREMIUM", "STANDARD", "VIP", "ELITE", "ROYAL"]),
         validityYears: z.number().default(1),
         adminNotes: z.string().optional(),
       }))
@@ -879,7 +994,7 @@ export const appRouter = router({
         status: z.enum(["pending", "active", "expired", "revoked"]).optional(),
         expiresAt: z.string().optional(),
         notes: z.string().optional(),
-        tier: z.enum(["PREMIUM", "STANDARD", "VIP"]).optional(),
+        tier: z.enum(["PREMIUM", "STANDARD", "VIP", "ELITE", "ROYAL"]).optional(),
         artworkUrl: z.string().min(1).optional(),
         artworkPositionX: z.number().int().min(0).max(100).optional(),
         artworkPositionY: z.number().int().min(0).max(100).optional(),
@@ -1019,13 +1134,17 @@ export const appRouter = router({
         return { success: true };
       }),
 
-    // Admin Settings Management (Bank details & Crypto wallets)
+    // Admin Settings Management (Bank details, Crypto wallets, Flutterwave card)
     getSettings: adminProcedure.query(async () => {
       const bankConfigStr = await getSetting("bank_transfer_config", "{}");
       const cryptoConfigStr = await getSetting("crypto_wallets_config", "[]");
+      const flutterwavePublicKey = await getSetting(FLUTTERWAVE_SETTING_KEY, FLUTTERWAVE_PUBLIC_KEY);
       return {
         bankDetails: JSON.parse(bankConfigStr || "{}"),
         cryptoWallets: JSON.parse(cryptoConfigStr || "[]"),
+        flutterwavePublicKey,
+        // Card payments are live only when the server secret key is set too.
+        cardReady: Boolean(flutterwavePublicKey) && Boolean(process.env.FLUTTERWAVE_SECRET_KEY),
       };
     }),
 
@@ -1044,6 +1163,8 @@ export const appRouter = router({
           network: z.string(),
           walletAddress: z.string(),
         })).optional(),
+        // Empty string clears the key and hides card payments.
+        flutterwavePublicKey: z.string().optional(),
       }))
       .mutation(async ({ input }) => {
         if (input.bankDetails) {
@@ -1051,6 +1172,9 @@ export const appRouter = router({
         }
         if (input.cryptoWallets) {
           await setSetting("crypto_wallets_config", JSON.stringify(input.cryptoWallets), "Administrator Crypto Addresses");
+        }
+        if (input.flutterwavePublicKey !== undefined) {
+          await setSetting(FLUTTERWAVE_SETTING_KEY, input.flutterwavePublicKey, "Flutterwave public key for card payments");
         }
         return { success: true };
       }),
