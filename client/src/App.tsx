@@ -29,17 +29,30 @@ import MeetAndGreetPlan from "./pages/MeetAndGreetPlan";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminApplicantDetail from "./pages/AdminApplicantDetail";
 import AdminSettings from "./pages/AdminSettings";
+import AdminPasswordGate from "./components/AdminPasswordGate";
 
 function AdminDashboardRoute() {
-  return <AdminDashboard />;
+  return (
+    <AdminPasswordGate>
+      <AdminDashboard />
+    </AdminPasswordGate>
+  );
 }
 
 function AdminApplicantDetailRoute() {
-  return <AdminApplicantDetail />;
+  return (
+    <AdminPasswordGate>
+      <AdminApplicantDetail />
+    </AdminPasswordGate>
+  );
 }
 
 function AdminSettingsRoute() {
-  return <AdminSettings />;
+  return (
+    <AdminPasswordGate>
+      <AdminSettings />
+    </AdminPasswordGate>
+  );
 }
 
 function Router() {
