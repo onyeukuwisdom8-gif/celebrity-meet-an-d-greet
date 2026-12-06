@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { trpc } from "../lib/trpc";
+import { ADMIN_TOKEN_STORAGE_KEY } from "@shared/const";
 import {
   ShieldCheck,
   Building2,
@@ -8,7 +9,8 @@ import {
   ArrowLeft,
   Save,
   Loader2,
-  CheckCircle2
+  CheckCircle2,
+  LockKeyhole
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -25,6 +27,39 @@ export default function AdminSettings() {
   const [ethWallet, setEthWallet] = useState("");
   const [solWallet, setSolWallet] = useState("");
   const [polWallet, setPolWallet] = useState("");
+
+  // Admin password change (the password gate that protects this panel).
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmNewPassword, setConfirmNewPassword] = useState("");
+
+  const changePasswordMutation = trpc.adminAuth.changePassword.useMutation({
+    onSuccess: () => {
+      toast.success("Admin password changed successfully.");
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmNewPassword("");
+    },
+    onError: (err) => {
+      toast.error(err.message || "Failed to change the admin password.");
+    },
+  });
+
+  const handleChangePassword = (e: React.FormEvent) => {
+    e.preventDefault();
+    let token = "";
+    try {
+      token = sessionStorage.getItem(ADMIN_TOKEN_STORAGE_KEY) || "";
+    } catch {
+      token = "";
+    }
+    changePasswordMutation.mutate({
+      token,
+      currentPassword,
+      newPassword,
+      confirmPassword: confirmNewPassword,
+    });
+  };
 
   useEffect(() => {
     if (settingsQuery.data) {
@@ -281,6 +316,72 @@ export default function AdminSettings() {
                 <Save className="w-5 h-5" />
                 <span>SAVE CONFIGURATION CHANGES</span>
               </>
+            )}
+          </button>
+        </form>
+
+        {/* Admin Password Change */}
+        <form onSubmit={handleChangePassword} className="card-luxury p-8 rounded-2xl border border-neutral-800 space-y-5">
+          <div className="flex items-center space-x-3 border-b border-neutral-800 pb-4">
+            <LockKeyhole className="w-5 h-5 text-amber-400" />
+            <h2 className="font-cinzel text-lg font-bold text-white">
+              Admin Panel Password
+            </h2>
+          </div>
+          <p className="text-xs text-neutral-400">
+            Change the password that opens this admin panel. You will stay signed in on this device; other devices must sign in again with the new password.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-xs font-mono uppercase tracking-wider text-neutral-400 mb-1.5">
+                Current password *
+              </label>
+              <input
+                type="password"
+                required
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                autoComplete="current-password"
+                className="w-full bg-[#10121a] border border-neutral-700 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-mono"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-mono uppercase tracking-wider text-neutral-400 mb-1.5">
+                New password *
+              </label>
+              <input
+                type="password"
+                required
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                autoComplete="new-password"
+                placeholder="At least 8 characters"
+                className="w-full bg-[#10121a] border border-neutral-700 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-mono"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-mono uppercase tracking-wider text-neutral-400 mb-1.5">
+                Repeat new password *
+              </label>
+              <input
+                type="password"
+                required
+                value={confirmNewPassword}
+                onChange={(e) => setConfirmNewPassword(e.target.value)}
+                autoComplete="new-password"
+                className="w-full bg-[#10121a] border border-neutral-700 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-amber-400 font-mono"
+              />
+            </div>
+          </div>
+          <button
+            type="submit"
+            disabled={changePasswordMutation.isPending}
+            className="btn-gold py-3 px-6 rounded-xl text-sm font-bold flex items-center justify-center space-x-2 cursor-pointer disabled:opacity-50"
+          >
+            {changePasswordMutation.isPending ? (
+              <Loader2 className="w-5 h-5 animate-spin" />
+            ) : (
+              <span>CHANGE ADMIN PASSWORD</span>
             )}
           </button>
         </form>
