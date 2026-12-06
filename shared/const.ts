@@ -4,6 +4,12 @@ export const AXIOS_TIMEOUT_MS = 30_000;
 export const UNAUTHED_ERR_MSG = 'Please login (10001)';
 export const NOT_ADMIN_ERR_MSG = 'You do not have required permission (10002)';
 
+// Admin Panel password gate (see server/adminAuth.ts). Kept here so the
+// browser bundle can use them without pulling in Node-only modules.
+export const ADMIN_TOKEN_HEADER = "x-cm-admin-token";
+export const ADMIN_TOKEN_STORAGE_KEY = "cm-admin-token";
+export const ADMIN_PASSWORD_MIN_LENGTH = 8;
+
 // One-time nonce cookie that binds an OAuth login to the browser that started
 // it. The `__Host-` prefix forces the cookie host-only (Secure, Path=/, no
 // Domain), so a sibling *.manus.space site cannot plant a matching value in a
