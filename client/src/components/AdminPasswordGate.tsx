@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { trpc } from "../lib/trpc";
 import { Loader2, LockKeyhole, ShieldCheck } from "lucide-react";
 import { ADMIN_TOKEN_STORAGE_KEY } from "@shared/const";
+import PasswordField from "./PasswordField";
 
 /**
  * Password gate for the unlinked Admin Panel.
@@ -159,33 +160,23 @@ export default function AdminPasswordGate({ children }: { children: React.ReactN
             : "No admin password has been set yet. Create one now — only you will be able to open this panel afterwards. Keep it safe; it is the only key to the admin panel."}
         </p>
         <form onSubmit={handleSubmit} className="space-y-4 text-left">
-          <div>
-            <label className="block text-xs font-mono uppercase tracking-wider text-neutral-400 mb-1.5">
-              {passwordSet ? "Admin password" : "New admin password"}
-            </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete={passwordSet ? "current-password" : "new-password"}
-              placeholder="At least 8 characters"
-              className="w-full bg-[#10121a] border border-neutral-700 rounded-lg p-3 text-sm text-white focus:outline-none focus:border-amber-400"
-            />
-          </div>
+          <PasswordField
+            label={passwordSet ? "Admin password" : "New admin password"}
+            value={password}
+            onChange={setPassword}
+            autoComplete={passwordSet ? "current-password" : "new-password"}
+            placeholder="At least 8 characters"
+            inputClassName="w-full bg-[#10121a] border border-neutral-700 rounded-lg p-3 text-sm text-white focus:outline-none focus:border-amber-400"
+          />
           {!passwordSet && (
-            <div>
-              <label className="block text-xs font-mono uppercase tracking-wider text-neutral-400 mb-1.5">
-                Repeat password
-              </label>
-              <input
-                type="password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                autoComplete="new-password"
-                placeholder="Repeat the password"
-                className="w-full bg-[#10121a] border border-neutral-700 rounded-lg p-3 text-sm text-white focus:outline-none focus:border-amber-400"
-              />
-            </div>
+            <PasswordField
+              label="Repeat password"
+              value={confirmPassword}
+              onChange={setConfirmPassword}
+              autoComplete="new-password"
+              placeholder="Repeat the password"
+              inputClassName="w-full bg-[#10121a] border border-neutral-700 rounded-lg p-3 text-sm text-white focus:outline-none focus:border-amber-400"
+            />
           )}
           {error && (
             <p className="text-sm text-red-400 text-center">{error}</p>
