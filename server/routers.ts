@@ -48,7 +48,7 @@ import { storagePut } from "./storage";
 // key is never stored here — it lives only as the FLUTTERWAVE_SECRET_KEY
 // environment variable on the server (Railway), and card payments stay hidden
 // until it is set.
-const FLUTTERWAVE_PUBLIC_KEY = "FLWPUBK-d9326ecd838849e13109bb702fe2c190-X";
+const FLUTTERWAVE_PUBLIC_KEY = "FLWPUBK-8aa6e232f2967b694c094d47d33457e9-X";
 const FLUTTERWAVE_SETTING_KEY = "flutterwave_public_key";
 
 export function toPublicFanCard(card: StoredFanCard) {
