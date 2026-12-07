@@ -4,7 +4,7 @@ import { VisitorHeader, VisitorFooter } from "../components/Navigation";
 import { useApplication } from "../contexts/ApplicationContext";
 import { convertUsd } from "../../../shared/catalogData";
 import { trpc } from "../lib/trpc";
-import { ArrowLeft, ArrowRight, ShieldCheck, Loader2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 export default function FanCardReview() {
@@ -124,15 +124,6 @@ export default function FanCardReview() {
                 <span className="text-neutral-500 block mb-1">Telephone Contact:</span>
                 <span className="text-white font-semibold">{phone || "Not specified"}</span>
               </div>
-            </div>
-          </div>
-
-          {/* Policy Reminder */}
-          <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-200/90 leading-relaxed flex items-start space-x-3">
-            <ShieldCheck className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-            <div>
-              <strong className="block text-amber-300 mb-0.5">Separate Approval Protocol:</strong>
-              Submitting or paying for this Fan Card places your application in <em>Pending</em> status. An administrator must manually verify your remittance and issue your unique Official Fan Card ID before Meet & Greet booking access is unlocked.
             </div>
           </div>
 
